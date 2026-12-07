@@ -1,0 +1,73 @@
+{
+  "expo": {
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#101216",
+        "foregroundImage": "./assets/images/launchroom.png"
+      },
+      "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"],
+      "package": "net.launchroom.scanner",
+      "permissions": ["android.permission.SCHEDULE_EXACT_ALARM"],
+      "predictiveBackGestureEnabled": false,
+      "versionCode": 2
+    },
+    "experiments": {
+      "reactCompiler": true,
+      "typedRoutes": true
+    },
+    "icon": "./assets/images/launchroom.png",
+    "name": "LaunchRoom Scanner",
+    "orientation": "portrait",
+    "plugins": [
+      [
+        "expo-dev-client",
+        {
+          "showMenuAtLaunch": false,
+          "skipOnboarding": true
+        }
+      ],
+      "expo-router",
+      [
+        "expo-camera",
+        {
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-sharing",
+        {
+          "android": {
+            "enabled": true,
+            "singleShareMimeTypes": ["text/plain"]
+          }
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "defaultChannel": "paper-trades"
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "android": {
+            "image": "./assets/images/launchroom.png",
+            "imageWidth": 76
+          },
+          "backgroundColor": "#101216"
+        }
+      ],
+      "expo-status-bar",
+      "expo-font"
+    ],
+    "scheme": "launchroom-scanner-mobile",
+    "slug": "launchroom-scanner-mobile",
+    "userInterfaceStyle": "dark",
+    "web": {
+      "favicon": "./assets/images/launchroom.png",
+      "output": "static"
+    },
+    "version": "0.2.0"
+  }
+}

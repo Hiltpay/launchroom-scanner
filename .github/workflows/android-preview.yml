@@ -1,0 +1,56 @@
+name: Android preview
+
+on:
+  workflow_dispatch:
+    inputs:
+      scanner_api_url:
+        description: HTTPS address of the deployed scanner backend
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      EXPO_PUBLIC_SCANNER_API_URL: ${{ inputs.scanner_api_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Check the scanner endpoint
+        run: |
+          node --input-type=module -e '
+            const url = new URL(process.env.EXPO_PUBLIC_SCANNER_API_URL)
+            if (url.protocol !== "https:") throw new Error("An HTTPS scanner endpoint is required.")
+            const response = await fetch(new URL("health", url.href.replace(/\/?$/, "/")), {
+              signal: AbortSignal.timeout(10000),
+            })
+            if (!response.ok || !(await response.json()).ok) throw new Error("Scanner health check failed.")
+          '
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Install the Android build packages
+        run: sdkmanager 'platforms;android-37.0' 'build-tools;37.0.0' 'ndk;27.1.12297006'
+      - name: Generate the Android project
+        run: npx --no-install expo prebuild --platform android --no-install
+      - name: Build the Seeker preview APK
+        working-directory: android
+        run: ./gradlew --no-daemon --console=plain :app:assembleRelease -PreactNativeArchitectures=arm64-v8a -Pandroid.enableMinifyInReleaseBuilds=false -Pandroid.enableShrinkResourcesInReleaseBuilds=false
+      - name: Verify the APK signature
+        run: '"$ANDROID_HOME/build-tools/37.0.0/apksigner" verify android/app/build/outputs/apk/release/app-release.apk'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: launchroom-scanner-seeker-preview
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
